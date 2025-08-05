@@ -1,44 +1,31 @@
-import http from "node:http";
-import fs from "fs/promises";
-import url from "node:url";
+import express from "express";
+import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 
-const hostname = "localhost";
-const port = 8000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+dotenv.config({ path: "./main.env" });
+const app = express();
 
-// req.headers.referer
+const PORT = process.env.PORT;
 
-const server = http.createServer(async (req, res) => {
-    let data;
-    let path;
-    const urlData = url.parse(req.url, true);
-
-    switch (urlData.path) {
-        case "/":
-            path = "index.html";
-            break;
-        case "/about":
-            path = "about.html";
-            break;
-        case "/contact":
-            path = "contact.html";
-            break;
-        default:
-            path = "404.html";
-            break;
-    }
-
-    try {
-        data = await fs.readFile(`./pages/${path}`, "utf8");
-    } catch (e) {
-        data = await fs.readFile(`./pages/error.html`, "utf8");
-        console.error(e);
-    }
-
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "text/html");
-    res.end(data);
+app.get("/", (req, res) => {
+    res.sendFile(__dirname + "/pages/index.html");
 });
 
-server.listen(port, hostname, () => {
-    console.log(`Server running at http://${hostname}:${port}/`);
+app.get("/contact", (req, res) => {
+    res.sendFile(__dirname + "/pages/contact.html");
+});
+
+app.get("/about", (req, res) => {
+    res.sendFile(__dirname + "/pages/about.html");
+});
+
+app.get("/{*splat}", (req, res) => {
+    res.sendFile(__dirname + "/pages/404.html");
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
